@@ -1,0 +1,12 @@
+{
+  "name": "pwa-offline-test",
+  "private": true,
+  "type": "module",
+  "description": "PWA 오프라인 로딩 테스트 (Playwright)",
+  "scripts": {
+    "test": "node offline-test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

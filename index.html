@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GitHub Pages 테스트</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -26,7 +33,7 @@
     p { margin: 0.25rem 0; opacity: 0.85; }
     .badge {
       display: inline-block;
-      margin-top: 1rem;
+      margin: 0.25rem;
       padding: 0.3rem 0.8rem;
       border-radius: 999px;
       background: #22c55e;
@@ -34,6 +41,9 @@
       font-size: 0.85rem;
       font-weight: 600;
     }
+    .badge.offline { background: #ef4444; display: none; }
+    .badge.sw { background: #3b82f6; }
+    body.offline .badge.offline { display: inline-block; }
   </style>
 </head>
 <body>
@@ -41,6 +51,36 @@
     <h1>🚀 GitHub Pages 테스트</h1>
     <p>이 페이지가 보인다면 Pages 배포가 정상 작동하는 것입니다.</p>
     <span class="badge">Deploy ✔</span>
+    <span class="badge sw" id="sw-badge">SW 준비 중…</span>
+    <span class="badge offline" id="offline-badge">오프라인 모드 · 캐시 로딩</span>
   </div>
+
+  <script>
+    const SW_JS = './sw.js';
+
+    // 오프라인/온라인 상태 표시
+    const setOnline = (online) => {
+      document.body.classList.toggle('offline', !online);
+    };
+    window.addEventListener('online', () => setOnline(true));
+    window.addEventListener('offline', () => setOnline(false));
+    setOnline(navigator.onLine);
+
+    // 서비스워커 등록
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(SW_JS, { scope: './' })
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          const b = document.getElementById('sw-badge');
+          b.textContent = 'Service Worker ✔';
+        })
+        .catch((err) => {
+          const b = document.getElementById('sw-badge');
+          b.textContent = 'SW 등록 실패';
+          b.style.background = '#ef4444';
+          console.error('SW registration failed:', err);
+        });
+    }
+  </script>
 </body>
 </html>

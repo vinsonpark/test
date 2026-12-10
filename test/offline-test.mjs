@@ -20,13 +20,14 @@ try {
 
   // 2) 매니페스트 검증
   console.log('[2] PWA 매니페스트');
-  const manifest = await (await page.fetch(BASE + 'manifest.webmanifest')).json();
+  const manifestResp = await context.request.get(BASE + 'manifest.webmanifest');
+  const manifest = await manifestResp.json();
   manifest.name ? ok(`매니페스트 파싱 (name=${manifest.name})`) : fail('매니페스트 파싱');
   ['start_url', 'icons', 'display'].every((k) => manifest[k])
     ? ok('필수 필드 존재 (start_url/icons/display)')
     : fail('필수 필드 누락');
   const iconChecks = await Promise.all(manifest.icons.map(async (i) => {
-    const r = await page.fetch(BASE + i.src.replace(/^\.\//, ''));
+    const r = await context.request.get(BASE + i.src.replace(/^\.\//, ''));
     return r.status() === 200;
   }));
   iconChecks.every(Boolean) ? ok('매니페스트 아이콘 200 OK') : fail('아이콘 리소스 실패');
